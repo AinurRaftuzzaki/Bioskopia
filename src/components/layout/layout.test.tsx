@@ -54,17 +54,10 @@ describe("Layout components", () => {
     });
   });
 
-  it("renders Footer with TMDB attribution", () => {
+  it("renders Footer navigation links and copyright", () => {
     render(<Footer />);
 
-    expect(
-      screen.getByText(
-        "Produk ini menggunakan API TMDB tetapi tidak didukung atau disertifikasi oleh TMDB."
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "The Movie Database (TMDB)" })).toHaveAttribute(
-      "href",
-      "https://www.themoviedb.org/"
-    );
+    expect(screen.getByRole("link", { name: "Jelajah Film" })).toHaveAttribute("href", "/explore");
+    expect(screen.getByText(/Bioskopia\. All rights reserved\./i)).toBeInTheDocument();
   });
 });

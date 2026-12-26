@@ -25,7 +25,9 @@ describe("MovieCard and MovieRow", () => {
   it("renders MovieCard with title, year, rating, alt text, and detail link", () => {
     render(<MovieCard movie={SAMPLE_MOVIE} />);
 
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/movies/101");
+    expect(
+      screen.getByRole("link", { name: "Lihat detail Petualangan Nusantara" })
+    ).toHaveAttribute("href", "/movies/101");
     expect(screen.getByRole("img", { name: "Poster film Petualangan Nusantara" })).toBeVisible();
     expect(screen.getByText("Petualangan Nusantara")).toBeInTheDocument();
     expect(screen.getByText("2025")).toBeInTheDocument();

@@ -57,7 +57,7 @@ export function HeroBanner({ movies }: HeroBannerProps) {
               alt={`Backdrop film ${activeMovie.title}`}
               fill
               priority
-              sizes="(max-width: 1280px) 100vw, 1280px"
+              sizes="100vw"
               className="object-cover object-center"
             />
           </motion.div>

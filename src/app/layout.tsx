@@ -19,12 +19,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://bioskopia.vercel.app"),
   title: {
     default: "Bioskopia — Penjelajah Film Modern",
     template: "%s | Bioskopia",
   },
   description:
     "Jelajahi film trending, rating tertinggi, trailer, dan kelola daftar tontonan pribadimu dengan TMDB API.",
+  openGraph: {
+    title: "Bioskopia — Penjelajah Film Modern",
+    description:
+      "Jelajahi film trending, rating tertinggi, trailer, dan kelola daftar tontonan pribadimu.",
+    type: "website",
+    locale: "id_ID",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bioskopia — Penjelajah Film Modern",
+    description:
+      "Jelajahi film trending, rating tertinggi, trailer, dan kelola daftar tontonan pribadimu.",
+  },
 };
 
 const themeInitScript = `
@@ -64,7 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               >
                 <Navbar />
               </Suspense>
-              <main id="main-content" className="flex-1">
+              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
                 {children}
               </main>
               <Footer />
