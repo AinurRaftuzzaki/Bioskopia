@@ -1,14 +1,15 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Film } from "lucide-react";
+import { Film, Loader2 } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { ExploreFilters, type ExploreFilterState } from "@/components/movies/explore-filters";
 import { MovieCard, MovieCardSkeleton } from "@/components/movies/movie-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { useDiscoverMoviesInfinite, useMovieGenres } from "@/hooks/use-movies";
-import type { DiscoverSortOption } from "@/types/tmdb";
+import type { DiscoverSortOption, TmdbMovie } from "@/types/tmdb";
 
 const VALID_SORTS = new Set<DiscoverSortOption>([
   "popularity.desc",
@@ -60,10 +61,29 @@ export function ExploreView() {
     sortBy: filters.sortBy,
   });
 
-  const movies = useMemo(
-    () => discoverQuery.data?.pages.flatMap((page) => page.results) ?? [],
-    [discoverQuery.data]
-  );
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, isFetchNextPageError } = discoverQuery;
+
+  const sentinelRef = useIntersectionObserver<HTMLDivElement>({
+    enabled: Boolean(hasNextPage) && !isFetchingNextPage && !isFetchNextPageError,
+    onIntersect: () => {
+      void fetchNextPage();
+    },
+  });
+
+  const movies = useMemo(() => {
+    const seen = new Set<number>();
+    const unique: TmdbMovie[] = [];
+    for (const page of discoverQuery.data?.pages ?? []) {
+      for (const movie of page.results) {
+        if (!seen.has(movie.id)) {
+          seen.add(movie.id);
+          unique.push(movie);
+        }
+      }
+    }
+    return unique;
+  }, [discoverQuery.data]);
+
   const totalResults = discoverQuery.data?.pages[0]?.total_results ?? 0;
 
   return (
@@ -94,7 +114,7 @@ export function ExploreView() {
             <MovieCardSkeleton key={index} />
           ))}
         </div>
-      ) : discoverQuery.error ? (
+      ) : discoverQuery.error && movies.length === 0 ? (
         <ErrorState
           title="Gagal memuat katalog film"
           message={discoverQuery.error.message}
@@ -116,7 +136,7 @@ export function ExploreView() {
           }
         />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <p className="text-muted text-sm">
             Ditemukan{" "}
             <span className="text-foreground font-semibold">
@@ -129,7 +149,42 @@ export function ExploreView() {
             {movies.map((movie, index) => (
               <MovieCard key={movie.id} movie={movie} priority={index < 5} />
             ))}
+            {isFetchingNextPage &&
+              Array.from({ length: 5 }).map((_, index) => (
+                <MovieCardSkeleton key={`next-skeleton-${index}`} />
+              ))}
           </div>
+
+          {isFetchNextPageError && (
+            <ErrorState
+              title="Gagal memuat halaman berikutnya"
+              message="Terjadi kendala saat memuat film tambahan."
+              onRetry={() => void fetchNextPage()}
+            />
+          )}
+
+          {hasNextPage ? (
+            <div ref={sentinelRef} className="flex flex-col items-center justify-center gap-3 py-4">
+              {isFetchingNextPage ? (
+                <span className="text-muted inline-flex items-center gap-2 text-sm">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Memuat film lainnya...
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void fetchNextPage()}
+                  className="border-border bg-surface text-foreground hover:bg-surface-elevated rounded-full border px-6 py-2.5 text-sm font-semibold transition-colors"
+                >
+                  Muat Lebih Banyak
+                </button>
+              )}
+            </div>
+          ) : (
+            <p className="text-muted py-4 text-center text-xs">
+              Semua film untuk filter ini sudah ditampilkan.
+            </p>
+          )}
         </div>
       )}
     </div>
