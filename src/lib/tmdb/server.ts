@@ -35,7 +35,8 @@ export interface TmdbFetchOptions {
 }
 
 function getApiKey(): string {
-  const apiKey = process.env.TMDB_API_KEY?.trim();
+  const raw = process.env.TMDB_API_KEY?.trim();
+  const apiKey = raw?.replace(/^["']|["']$/g, "").trim();
   if (!apiKey || apiKey === "your_tmdb_api_key_here") {
     throw new TmdbApiError(
       503,
@@ -44,6 +45,10 @@ function getApiKey(): string {
     );
   }
   return apiKey;
+}
+
+function isBearerToken(key: string): boolean {
+  return key.startsWith("eyJ");
 }
 
 function isRetryableStatus(status: number): boolean {
@@ -74,7 +79,10 @@ export async function fetchFromTmdb<T>(
   const revalidate = options.revalidate ?? 300;
 
   const url = new URL(`${TMDB_API_BASE_URL}${endpoint}`);
-  url.searchParams.set("api_key", apiKey);
+  const useBearer = isBearerToken(apiKey);
+  if (!useBearer) {
+    url.searchParams.set("api_key", apiKey);
+  }
   if (!params.language) {
     url.searchParams.set("language", DEFAULT_LANGUAGE);
   }
@@ -85,14 +93,17 @@ export async function fetchFromTmdb<T>(
     }
   }
 
+  const headers: HeadersInit = {
+    Accept: "application/json",
+    ...(useBearer ? { Authorization: `Bearer ${apiKey}` } : {}),
+  };
+
   let lastError: unknown;
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const response = await fetch(url.toString(), {
-        headers: {
-          Accept: "application/json",
-        },
+        headers,
         next: { revalidate },
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });

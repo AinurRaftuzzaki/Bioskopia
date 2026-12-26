@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -54,7 +55,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="bg-background text-foreground flex min-h-full flex-col">
         <ThemeProvider>
           <QueryProvider>
-            <Navbar />
+            <Suspense
+              fallback={
+                <header className="border-border/80 bg-background/80 sticky top-0 z-40 h-16 w-full border-b" />
+              }
+            >
+              <Navbar />
+            </Suspense>
             <main id="main-content" className="flex-1">
               {children}
             </main>

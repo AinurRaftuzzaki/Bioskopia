@@ -38,7 +38,7 @@ export function SearchView() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full space-y-8 px-4 py-8 sm:px-6 lg:px-10 2xl:px-12">
       <div className="space-y-4">
         <div>
           <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
@@ -107,7 +107,7 @@ export function SearchView() {
       ) : isLoading ? (
         <div
           aria-label="Memuat hasil pencarian"
-          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7"
         >
           {Array.from({ length: 10 }).map((_, index) => (
             <MovieCardSkeleton key={index} />
@@ -159,7 +159,7 @@ export function SearchView() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
             {movies.map((movie, index) => (
               <MovieCard key={movie.id} movie={movie} priority={index < 5} />
             ))}

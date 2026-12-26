@@ -12,7 +12,7 @@ export function HomeView() {
   const upcoming = useMoviesByCategory("upcoming");
 
   return (
-    <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full space-y-12 px-4 py-8 sm:px-6 lg:px-10 2xl:px-12">
       {trending.isLoading ? (
         <HeroBannerSkeleton />
       ) : trending.error ? (

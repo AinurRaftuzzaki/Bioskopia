@@ -39,7 +39,7 @@ export function Navbar() {
         Lewati ke konten utama
       </a>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10 2xl:px-12">
         <Link
           href="/"
           className="group inline-flex items-center gap-2.5 rounded-lg py-1 font-bold tracking-tight"

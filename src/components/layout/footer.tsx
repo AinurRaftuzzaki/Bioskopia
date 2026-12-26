@@ -4,7 +4,7 @@ import { Film } from "lucide-react";
 export function Footer() {
   return (
     <footer className="border-border bg-surface/60 border-t">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-10 sm:px-6 lg:px-10 2xl:px-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm space-y-3">
             <Link href="/" className="inline-flex items-center gap-2 font-bold tracking-tight">
