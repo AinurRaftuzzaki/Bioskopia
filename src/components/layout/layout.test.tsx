@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
@@ -35,7 +35,7 @@ describe("Layout components", () => {
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
   });
 
-  it("toggles mobile navigation menu", () => {
+  it("toggles mobile navigation menu", async () => {
     render(
       <ThemeProvider>
         <Navbar />
@@ -47,7 +47,11 @@ describe("Layout components", () => {
 
     expect(screen.getByRole("navigation", { name: "Navigasi seluler" })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("navigation", { name: "Navigasi seluler" })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("navigation", { name: "Navigasi seluler" })
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("renders Footer with TMDB attribution", () => {

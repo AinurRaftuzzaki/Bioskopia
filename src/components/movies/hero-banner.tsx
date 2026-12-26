@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Compass, Flame, Info, Star } from "lucide-react";
@@ -42,14 +43,25 @@ export function HeroBanner({ movies }: HeroBannerProps) {
       className="border-border bg-surface relative min-h-[420px] overflow-hidden rounded-3xl border shadow-sm sm:min-h-[480px] lg:min-h-[540px]"
     >
       {backdropUrl ? (
-        <Image
-          src={backdropUrl}
-          alt={`Backdrop film ${activeMovie.title}`}
-          fill
-          priority
-          sizes="(max-width: 1280px) 100vw, 1280px"
-          className="object-cover object-center transition-opacity duration-500"
-        />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeMovie.id}
+            initial={{ opacity: 0.35 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0.35 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={backdropUrl}
+              alt={`Backdrop film ${activeMovie.title}`}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover object-center"
+            />
+          </motion.div>
+        </AnimatePresence>
       ) : (
         <div className="from-surface-elevated to-surface absolute inset-0 bg-gradient-to-br" />
       )}

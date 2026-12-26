@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MovieDetailView } from "./movie-detail-view";
 import * as movieHooks from "@/hooks/use-movies";
@@ -101,7 +101,7 @@ describe("MovieDetailView", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders movie details, director, genres, and cast", () => {
+  it("renders movie details, director, genres, and cast", async () => {
     vi.spyOn(movieHooks, "useMovieDetail").mockReturnValue({
       data: MOCK_DETAIL,
       isLoading: false,
@@ -134,7 +134,9 @@ describe("MovieDetailView", () => {
     );
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("renders error state and invokes refetch on retry", () => {

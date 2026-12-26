@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bookmark, Compass, Film, Home, Menu, Search, X } from "lucide-react";
@@ -94,36 +95,42 @@ export function Navbar() {
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <nav
-          id="mobile-navigation"
-          aria-label="Navigasi seluler"
-          className="border-border bg-background border-t px-4 py-3 md:hidden"
-        >
-          <ul className="flex flex-col gap-1">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-              const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-accent/10 text-accent"
-                        : "text-muted hover:bg-surface-elevated hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    <span>{label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.nav
+            id="mobile-navigation"
+            aria-label="Navigasi seluler"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="border-border bg-background overflow-hidden border-t px-4 py-3 md:hidden"
+          >
+            <ul className="flex flex-col gap-1">
+              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                        isActive
+                          ? "bg-accent/10 text-accent"
+                          : "text-muted hover:bg-surface-elevated hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
