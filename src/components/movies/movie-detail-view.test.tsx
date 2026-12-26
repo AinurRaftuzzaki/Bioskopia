@@ -50,8 +50,43 @@ const MOCK_DETAIL: TmdbMovieDetail = {
       },
     ],
   },
-  videos: { results: [] },
-  similar: { page: 1, results: [], total_pages: 0, total_results: 0 },
+  videos: {
+    results: [
+      {
+        id: "v1",
+        key: "dQw4w9WgXcQ",
+        name: "Official Trailer",
+        site: "YouTube",
+        size: 1080,
+        type: "Trailer",
+        official: true,
+        published_at: "2025-01-01",
+      },
+    ],
+  },
+  similar: {
+    page: 1,
+    results: [
+      {
+        id: 99,
+        title: "Cahaya Barat",
+        original_title: "Cahaya Barat",
+        overview: "Film serupa.",
+        poster_path: "/99.jpg",
+        backdrop_path: null,
+        release_date: "2024-09-01",
+        vote_average: 7.8,
+        vote_count: 100,
+        popularity: 50,
+        genre_ids: [18],
+        adult: false,
+        original_language: "id",
+        video: false,
+      },
+    ],
+    total_pages: 1,
+    total_results: 1,
+  },
 };
 
 function renderWithQuery(ui: React.ReactElement) {
@@ -87,6 +122,19 @@ describe("MovieDetailView", () => {
     expect(screen.getByText("Sinta Dewi")).toBeInTheDocument();
     expect(screen.getByText("Raka Pratama")).toBeInTheDocument();
     expect(screen.getByText("Arya")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Film Serupa" })).toBeInTheDocument();
+    expect(screen.getByText("Cahaya Barat")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tonton Trailer" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByTitle("Trailer YouTube untuk Bintang Timur")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0"
+    );
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders error state and invokes refetch on retry", () => {

@@ -2,14 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, Film, Star, Users } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Film, Play, Star, Users } from "lucide-react";
+import { useState } from "react";
 import { CastList } from "@/components/movies/cast-list";
+import { MovieRow } from "@/components/movies/movie-row";
+import { TrailerModal } from "@/components/movies/trailer-modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetail } from "@/hooks/use-movies";
 import { ClientApiError } from "@/lib/tmdb/client";
 import { getTmdbImageUrl } from "@/lib/tmdb/image";
+import { pickBestTrailer } from "@/lib/tmdb/video";
 import { formatRating, formatReleaseYear, formatRuntime } from "@/lib/utils/format";
 
 interface MovieDetailViewProps {
@@ -19,6 +23,7 @@ interface MovieDetailViewProps {
 export function MovieDetailView({ movieId }: MovieDetailViewProps) {
   const isValidId = Number.isFinite(movieId) && movieId > 0;
   const { data: movie, isLoading, error, refetch } = useMovieDetail(movieId);
+  const [trailerOpen, setTrailerOpen] = useState(false);
 
   if (!isValidId) {
     return (
@@ -88,6 +93,8 @@ export function MovieDetailView({ movieId }: MovieDetailViewProps) {
   const rating = formatRating(movie.vote_average);
   const directors = (movie.credits?.crew ?? []).filter((member) => member.job === "Director");
   const cast = movie.credits?.cast ?? [];
+  const trailer = pickBestTrailer(movie.videos?.results);
+  const similarMovies = movie.similar?.results ?? [];
 
   return (
     <div className="pb-14">
@@ -200,6 +207,23 @@ export function MovieDetailView({ movieId }: MovieDetailViewProps) {
                   </span>
                 </div>
               )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {trailer ? (
+                  <button
+                    type="button"
+                    onClick={() => setTrailerOpen(true)}
+                    className="bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold shadow-sm transition-opacity hover:opacity-90"
+                  >
+                    <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                    <span>Tonton Trailer</span>
+                  </button>
+                ) : (
+                  <span className="border-border bg-surface/70 text-muted inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium">
+                    Trailer belum tersedia
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -207,7 +231,15 @@ export function MovieDetailView({ movieId }: MovieDetailViewProps) {
 
       <div className="mt-10 w-full space-y-12 px-4 sm:px-6 lg:px-10 2xl:px-12">
         <CastList cast={cast} />
+        {similarMovies.length > 0 && <MovieRow title="Film Serupa" movies={similarMovies} />}
       </div>
+
+      <TrailerModal
+        video={trailer}
+        movieTitle={movie.title}
+        isOpen={trailerOpen}
+        onClose={() => setTrailerOpen(false)}
+      />
     </div>
   );
 }
