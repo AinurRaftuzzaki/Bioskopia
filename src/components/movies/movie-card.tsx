@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { Film, Star } from "lucide-react";
+import { Bookmark, Film, Heart, Star } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMovieLists } from "@/hooks/use-movie-lists";
 import { getTmdbImageUrl } from "@/lib/tmdb/image";
 import { cn } from "@/lib/utils/cn";
 import { formatRating, formatReleaseYear } from "@/lib/utils/format";
@@ -14,9 +17,25 @@ interface MovieCardProps {
 }
 
 export function MovieCard({ movie, priority = false, className }: MovieCardProps) {
+  const { isInWatchlist, isFavorite, toggleWatchlist, toggleFavorite } = useMovieLists();
+  const inWatchlist = isInWatchlist(movie.id);
+  const favorited = isFavorite(movie.id);
+
   const posterUrl = getTmdbImageUrl(movie.poster_path, "w342");
   const releaseYear = formatReleaseYear(movie.release_date);
   const rating = formatRating(movie.vote_average);
+
+  const handleToggleWatchlist = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleWatchlist(movie);
+  };
+
+  const handleToggleFavorite = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleFavorite(movie);
+  };
 
   return (
     <Link
@@ -43,6 +62,51 @@ export function MovieCard({ movie, priority = false, className }: MovieCardProps
             <span className="line-clamp-2 text-xs font-medium">{movie.title}</span>
           </div>
         )}
+
+        <div className="absolute top-2.5 left-2.5 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleToggleWatchlist}
+            aria-pressed={inWatchlist}
+            aria-label={
+              inWatchlist
+                ? `Hapus ${movie.title} dari watchlist`
+                : `Simpan ${movie.title} ke watchlist`
+            }
+            title={inWatchlist ? "Hapus dari Watchlist" : "Simpan ke Watchlist"}
+            className={cn(
+              "inline-flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-sm transition-colors",
+              inWatchlist
+                ? "bg-accent text-accent-foreground shadow-sm"
+                : "bg-background/75 text-foreground hover:bg-background"
+            )}
+          >
+            <Bookmark
+              className={cn("h-3.5 w-3.5", inWatchlist && "fill-current")}
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleFavorite}
+            aria-pressed={favorited}
+            aria-label={
+              favorited
+                ? `Hapus ${movie.title} dari favorit`
+                : `Tandai ${movie.title} sebagai favorit`
+            }
+            title={favorited ? "Hapus dari Favorit" : "Tambah ke Favorit"}
+            className={cn(
+              "inline-flex h-7 w-7 items-center justify-center rounded-full backdrop-blur-sm transition-colors",
+              favorited
+                ? "bg-rose-500 text-white shadow-sm"
+                : "bg-background/75 text-foreground hover:bg-background"
+            )}
+          >
+            <Heart className={cn("h-3.5 w-3.5", favorited && "fill-current")} aria-hidden="true" />
+          </button>
+        </div>
 
         <div
           aria-label={`Rating ${rating}`}

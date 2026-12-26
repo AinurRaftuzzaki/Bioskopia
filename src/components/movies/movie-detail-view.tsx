@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, Film, Play, Star, Users } from "lucide-react";
+import { ArrowLeft, Bookmark, Calendar, Clock, Film, Heart, Play, Star, Users } from "lucide-react";
 import { useState } from "react";
 import { CastList } from "@/components/movies/cast-list";
 import { MovieRow } from "@/components/movies/movie-row";
@@ -10,10 +10,12 @@ import { TrailerModal } from "@/components/movies/trailer-modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMovieLists } from "@/hooks/use-movie-lists";
 import { useMovieDetail } from "@/hooks/use-movies";
 import { ClientApiError } from "@/lib/tmdb/client";
 import { getTmdbImageUrl } from "@/lib/tmdb/image";
 import { pickBestTrailer } from "@/lib/tmdb/video";
+import { cn } from "@/lib/utils/cn";
 import { formatRating, formatReleaseYear, formatRuntime } from "@/lib/utils/format";
 
 interface MovieDetailViewProps {
@@ -23,6 +25,7 @@ interface MovieDetailViewProps {
 export function MovieDetailView({ movieId }: MovieDetailViewProps) {
   const isValidId = Number.isFinite(movieId) && movieId > 0;
   const { data: movie, isLoading, error, refetch } = useMovieDetail(movieId);
+  const { isInWatchlist, isFavorite, toggleWatchlist, toggleFavorite } = useMovieLists();
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   if (!isValidId) {
@@ -95,6 +98,8 @@ export function MovieDetailView({ movieId }: MovieDetailViewProps) {
   const cast = movie.credits?.cast ?? [];
   const trailer = pickBestTrailer(movie.videos?.results);
   const similarMovies = movie.similar?.results ?? [];
+  const inWatchlist = isInWatchlist(movie.id);
+  const favorited = isFavorite(movie.id);
 
   return (
     <div className="pb-14">
@@ -223,6 +228,42 @@ export function MovieDetailView({ movieId }: MovieDetailViewProps) {
                     Trailer belum tersedia
                   </span>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleWatchlist(movie)}
+                  aria-pressed={inWatchlist}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors",
+                    inWatchlist
+                      ? "border-accent bg-accent/15 text-accent"
+                      : "border-border bg-surface/90 text-foreground hover:bg-surface-elevated"
+                  )}
+                >
+                  <Bookmark
+                    className={cn("h-4 w-4", inWatchlist && "fill-current")}
+                    aria-hidden="true"
+                  />
+                  <span>{inWatchlist ? "Di Watchlist" : "Simpan ke Watchlist"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(movie)}
+                  aria-pressed={favorited}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors",
+                    favorited
+                      ? "border-rose-500 bg-rose-500/15 text-rose-500"
+                      : "border-border bg-surface/90 text-foreground hover:bg-surface-elevated"
+                  )}
+                >
+                  <Heart
+                    className={cn("h-4 w-4", favorited && "fill-current")}
+                    aria-hidden="true"
+                  />
+                  <span>{favorited ? "Difavoritkan" : "Tambah ke Favorit"}</span>
+                </button>
               </div>
             </div>
           </div>
